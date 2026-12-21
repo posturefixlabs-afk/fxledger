@@ -89,7 +89,7 @@ See `.env.example` for a configuration template. Environment variables are read 
 ## Testing
 
 ```bash
-pytest
+python -m pytest
 ```
 
 Tests use temporary databases, deterministic fixtures, and mocked HTTP responses. They do not require network access or API credentials.
