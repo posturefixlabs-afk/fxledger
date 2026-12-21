@@ -1,6 +1,7 @@
 """SQLite database initialization and connection management."""
 import os
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -11,11 +12,20 @@ class Database:
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.initialize()
 
+    @contextmanager
     def connect(self):
+        """Yield a configured connection and always close it."""
         connection = sqlite3.connect(self.path)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def initialize(self):
         with self.connect() as connection:
