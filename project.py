@@ -3,6 +3,7 @@
 Run with: python project.py --help
 """
 from fxledger.cli.commands import build_parser, dispatch
+from fxledger.exceptions import FXLedgerError
 
 
 def parse_args(argv=None):
@@ -15,7 +16,7 @@ def main(argv=None):
     args = parse_args(argv)
     try:
         return dispatch(args)
-    except (ValueError, RuntimeError, OSError) as exc:
+    except (FXLedgerError, ValueError, ArithmeticError, RuntimeError, OSError) as exc:
         print(f"error: {exc}")
         return 2
 
