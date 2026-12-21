@@ -6,7 +6,7 @@ from fxledger.models.money import decimal_value
 
 
 class FrankfurterProvider:
-    BASE_URL = "https://api.frankfurter.dev/v1/latest"
+    BASE_URL = "https://api.frankfurter.dev/v2/rate"
 
     def __init__(self, client):
         self.client = client
@@ -15,16 +15,25 @@ class FrankfurterProvider:
         base, quote = base.upper(), quote.upper()
         if base == quote:
             return Decimal("1")
-        payload = self.client.get_json(self.BASE_URL, {"base": base, "symbols": quote})
-        rates = payload.get("rates")
-        if not isinstance(rates, dict) or quote not in rates:
-            raise ProviderError(f"Frankfurter response has no {base}/{quote} rate")
-        rate = decimal_value(rates[quote], "exchange rate")
+
+        url = f"{self.BASE_URL}/{base}/{quote}"
+        payload = self.client.get_json(url)
+
+        returned_base = payload.get("base")
+        returned_quote = payload.get("quote")
+        if returned_base != base or returned_quote != quote:
+            raise ProviderError(
+                "provider returned an unexpected currency pair"
+            )
+
+        if "rate" not in payload:
+            raise ProviderError(
+                f"Frankfurter response has no {base}/{quote} rate"
+            )
+
+        rate = decimal_value(payload["rate"], "exchange rate")
         if rate <= 0:
             raise ProviderError("exchange rate must be positive")
-        returned_base = payload.get("base", base)
-        if returned_base != base:
-            raise ProviderError("provider returned an unexpected base currency")
         return rate
 
 
