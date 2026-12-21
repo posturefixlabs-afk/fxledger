@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from fxledger.exceptions import ValidationError
 from project import calculate_risk_reward, convert_amount, parse_args
 
 
@@ -37,5 +38,5 @@ def test_calculate_risk_reward():
 
 
 def test_calculate_risk_reward_rejects_zero_stop_distance():
-    with pytest.raises(Exception, match="stop must differ from entry"):
+    with pytest.raises(ValidationError, match="stop must differ from entry"):
         calculate_risk_reward("100", "100", "115", "2")
