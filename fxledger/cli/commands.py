@@ -3,6 +3,7 @@ import argparse
 from decimal import Decimal
 
 from fxledger.models.position import Position
+from fxledger.models.money import decimal_value
 from fxledger.services.analytics import portfolio_allocation, risk_reward
 from fxledger.services.market import MarketService
 from fxledger.storage.database import Database
@@ -78,9 +79,12 @@ def dispatch(args):
         return 0
 
     if args.command == "convert":
-        result = market.convert(args.amount, args.base, args.quote)
+        amount = decimal_value(args.amount, "amount")
+        if amount < 0:
+            raise ValueError("amount cannot be negative")
         rate = market.get_rate(args.base, args.quote)
-        print(f"{_fmt(Decimal(args.amount))} {args.base.upper()} = {_fmt(result)} {args.quote.upper()} (rate: {_fmt(rate)})")
+        result = amount * rate
+        print(f"{_fmt(amount)} {args.base.upper()} = {_fmt(result)} {args.quote.upper()} (rate: {_fmt(rate)})")
         return 0
 
     if args.command == "portfolio":
