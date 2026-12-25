@@ -110,6 +110,10 @@ Tests use temporary databases, deterministic fixtures, and mocked HTTP responses
 - [Financial formulas](docs/FINANCIAL_FORMULAS.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
+## Project video
+
+[Watch the FXLedger demonstration](https://youtu.be/iUbWRbjqmU8)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
